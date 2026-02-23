@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sofie og baby</title>
+  <style>
+    :root {
+      --bg: #fce4ec;
+      --surface: rgba(255,255,255,0.85);
+      --surface2: rgba(255,255,255,0.95);
+      --text: #4a3728;
+      --muted: #795548;
+      --accent: #c2185b;
+      --accent-hover: #ad1457;
+      --border: rgba(194,24,91,0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1rem;
+      min-height: 100vh;
+    }
+    h1 { font-size: 1.5rem; margin: 0 0 1rem; color: var(--text); }
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    nav button {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    nav button:hover { background: var(--surface); }
+    nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .section {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+    .section h2 { font-size: 1.1rem; margin: 0 0 0.75rem; color: var(--accent); }
+    .add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: flex-end;
+      margin-bottom: 0.75rem;
+    }
+    .add-row input {
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .add-row button {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .add-row button:hover { background: var(--accent-hover); }
+    ul.entries { list-style: none; padding: 0; margin: 0; }
+    ul.entries li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+      gap: 0.5rem;
+    }
+    ul.entries li:last-child { border-bottom: none; }
+    .entry-text { flex: 1; }
+    .entry-meta { font-size: 0.85rem; color: var(--muted); }
+    .btn-remove {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      cursor: pointer;
+      padding: 0.2rem;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .btn-remove:hover { color: #c2185b; }
+    .drink-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .drink-options button {
+      background: var(--surface2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .drink-options button:hover { border-color: var(--accent); color: var(--accent); }
+    .summary-box {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+    .summary-box h3 { margin: 0 0 0.5rem; font-size: 1rem; color: var(--muted); }
+    .summary-box .value { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .summary-date { margin-bottom: 1rem; color: var(--muted); }
+    .summary-foods .meal-group { margin-bottom: 1rem; }
+    .summary-foods .meal-group h4 { font-size: 0.95rem; color: var(--accent); margin: 0 0 0.35rem; }
+    .summary-foods .meal-group ul { margin: 0; padding-left: 1.25rem; color: var(--text); }
+    .summary-foods .meal-group li { margin-bottom: 0.2rem; }
+    .calendar-nav { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .calendar-nav h2 { margin: 0; font-size: 1.1rem; min-width: 140px; text-align: center; }
+    .calendar-nav button {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .calendar-nav button:hover { background: var(--surface); border-color: var(--accent); }
+    .calendar-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 0.5rem; text-align: center; font-size: 0.75rem; color: var(--muted); }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface2);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .calendar-day:hover { border-color: var(--accent); background: var(--surface); }
+    .calendar-day.empty { background: transparent; cursor: default; }
+    .calendar-day.has-log { font-weight: 600; color: var(--accent); }
+    .calendar-day.selected { background: var(--accent); color: #fff; }
+    .calendar-day.today { border-color: var(--accent); }
+    .calendar-summary { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .calendar-summary-empty { color: var(--muted); }
+    .app-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .app-tabs button {
+      padding: 0.6rem 1.25rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: var(--surface2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .app-tabs button:hover { border-color: var(--accent); color: var(--accent); }
+    .app-tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .app-section { display: none; }
+    .app-section.active { display: block; }
+    .bleie-add { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+    .bleie-add label { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+    .bleie-add input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+    .bleie-badge { font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 6px; background: var(--surface2); color: var(--muted); }
+    .bleie-badge.tiss { background: #e3f2fd; color: #1565c0; }
+    .bleie-badge.bæsj { background: #fff3e0; color: #e65100; }
+    .bleie-add button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .bleie-add button:hover { background: var(--accent-hover); }
+    .amming-add { margin-bottom: 1rem; }
+    .amming-add button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .amming-add button:hover { background: var(--accent-hover); }
+    .amming-alert {
+      background: #fff3e0;
+      border: 1px solid #ffcc80;
+      color: #e65100;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+    .amming-alert.hidden { display: none; }
+    .amming-alert .alert-ok { margin-top: 0.35rem; font-size: 0.9rem; font-weight: normal; color: var(--muted); }
+    .notification-toggle { margin-top: 0.5rem; }
+    .notification-toggle button { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
+    .baby-welcome, .baby-main { display: none; }
+    .baby-welcome.active, .baby-main.active { display: block; }
+    .baby-welcome .section { text-align: center; padding: 2rem 1rem; }
+    .baby-welcome p { color: var(--muted); margin-bottom: 1rem; }
+    .baby-welcome .activate-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .baby-welcome .activate-btn:hover { background: var(--accent-hover); }
+    .baby-deactivate { margin-bottom: 1rem; }
+    .baby-deactivate button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .baby-deactivate button:hover { color: var(--accent); border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <h1>Sofie og baby</h1>
+  <div class="app-tabs">
+    <button type="button" data-app="sofie" class="active">Sofie</button>
+    <button type="button" data-app="baby">Baby</button>
+  </div>
+
+  <div id="app-sofie" class="app-section active">
+  <nav>
+    <button type="button" data-panel="mat">Logg mat</button>
+    <button type="button" data-panel="drikke">Logg drikke</button>
+    <button type="button" data-panel="oppsummering">Dagsoppsummering</button>
+    <button type="button" data-panel="kalender">Kalender</button>
+  </nav>
+
+  <div id="panel-mat" class="panel active">
+    <div class="section" data-meal="frokost">
+      <h2>Frokost</h2>
+      <div class="add-row">
+        <input type="text" placeholder="Hva spiste du?" data-input="text" style="min-width: 200px;">
+        <button type="button" data-add>Legg til</button>
+      </div>
+      <ul class="entries" data-entries></ul>
+    </div>
+    <div class="section" data-meal="snacks">
+      <h2>Snacks</h2>
+      <div class="add-row">
+        <input type="text" placeholder="Hva spiste du?" data-input="text" style="min-width: 200px;">
+        <button type="button" data-add>Legg til</button>
+      </div>
+      <ul class="entries" data-entries></ul>
+    </div>
+    <div class="section" data-meal="lunsj">
+      <h2>Lunsj</h2>
+      <div class="add-row">
+        <input type="text" placeholder="Hva spiste du?" data-input="text" style="min-width: 200px;">
+        <button type="button" data-add>Legg til</button>
+      </div>
+      <ul class="entries" data-entries></ul>
+    </div>
+    <div class="section" data-meal="middag">
+      <h2>Middag</h2>
+      <div class="add-row">
+        <input type="text" placeholder="Hva spiste du?" data-input="text" style="min-width: 200px;">
+        <button type="button" data-add>Legg til</button>
+      </div>
+      <ul class="entries" data-entries></ul>
+    </div>
+    <div class="section" data-meal="kvelds">
+      <h2>Kvelds</h2>
+      <div class="add-row">
+        <input type="text" placeholder="Hva spiste du?" data-input="text" style="min-width: 200px;">
+        <button type="button" data-add>Legg til</button>
+      </div>
+      <ul class="entries" data-entries></ul>
+    </div>
+  </div>
+
+  <div id="panel-drikke" class="panel">
+    <div class="section">
+      <h2>Drikke i løpet av dagen</h2>
+      <p style="color: var(--muted); margin-bottom: 1rem;">Klikk på en størrelse hver gang du har drukket.</p>
+      <div class="drink-options">
+        <button type="button" data-drink="0.2">2 dl</button>
+        <button type="button" data-drink="0.33">3,3 dl</button>
+        <button type="button" data-drink="0.5">5 dl</button>
+        <button type="button" data-drink="0.75">7,5 dl</button>
+        <button type="button" data-drink="1">1 liter</button>
+      </div>
+      <ul class="entries" data-entries id="drink-entries"></ul>
+    </div>
+  </div>
+
+  <div id="panel-oppsummering" class="panel">
+    <div class="summary-date" id="summary-date"></div>
+    <div class="summary-box">
+      <h3>Total drikke i dag</h3>
+      <div class="value" id="summary-drink">0 liter</div>
+    </div>
+    <div class="summary-box">
+      <h3>Ca. protein i dag</h3>
+      <div class="value" id="summary-protein">0 g</div>
+    </div>
+    <div class="summary-box">
+      <h3>Ca. fiber i dag</h3>
+      <div class="value" id="summary-fiber">0 g</div>
+    </div>
+    <div class="summary-foods" id="summary-foods"></div>
+  </div>
+
+  <div id="panel-kalender" class="panel">
+    <div class="section">
+      <div class="calendar-nav">
+        <button type="button" id="cal-prev" aria-label="Forrige måned">←</button>
+        <h2 id="cal-month-label"></h2>
+        <button type="button" id="cal-next" aria-label="Neste måned">→</button>
+      </div>
+      <div class="calendar-weekdays">
+        <span>Man</span><span>Tir</span><span>Ons</span><span>Tor</span><span>Fre</span><span>Lør</span><span>Søn</span>
+      </div>
+      <div class="calendar-grid" id="cal-grid"></div>
+      <div class="calendar-summary" id="cal-summary">
+        <p class="calendar-summary-empty">Klikk på en dag for å se hva du logget.</p>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div id="app-baby" class="app-section">
+    <div id="baby-welcome" class="baby-welcome active">
+      <div class="section">
+        <h2>Baby</h2>
+        <p>Baby er ikke født ennå. Termin: <strong>1. august</strong>.</p>
+        <p>Når baby er født kan du aktivere logging av amming og bleieskift.</p>
+        <button type="button" id="baby-activate-btn" class="activate-btn">Aktiver Baby-app</button>
+      </div>
+    </div>
+    <div id="baby-main" class="baby-main">
+    <div class="baby-deactivate">
+      <button type="button" id="baby-deactivate-btn">Deaktiver Baby-app</button>
+    </div>
+    <div id="amming-alert-box" class="amming-alert hidden"></div>
+    <div class="section">
+      <h2>Amming / Pupp</h2>
+      <p style="color: var(--muted); margin-bottom: 0.75rem;">Registrer hver gang babyen får pupp. Anbefaling: minst hver 3. time.</p>
+      <div class="amming-add">
+        <button type="button" id="amming-add-btn">Registrer amming nå</button>
+        <div class="notification-toggle">
+          <button type="button" id="amming-notify-btn">Aktiver varsler (nettleser)</button>
+        </div>
+      </div>
+      <ul class="entries" id="amming-entries"></ul>
+    </div>
+    <div class="section">
+      <h2>Bleieskift</h2>
+      <p style="color: var(--muted); margin-bottom: 0.75rem;">Velg type og registrer bleieskift.</p>
+      <div class="bleie-add">
+        <label><input type="checkbox" id="bleie-tiss"> Tissebleie</label>
+        <label><input type="checkbox" id="bleie-bæsj"> Bæsjebleie</label>
+        <button type="button" id="bleie-add-btn">Registrer bleieskift</button>
+      </div>
+      <ul class="entries" id="bleie-entries"></ul>
+    </div>
+    <div class="section">
+      <h2>Dagsoppsummering – bleier</h2>
+      <div class="summary-date" id="baby-summary-date"></div>
+      <div class="summary-box">
+        <h3>Antall bleieskift i dag</h3>
+        <div class="value" id="baby-summary-total">0</div>
+      </div>
+      <div class="summary-box">
+        <h3>Med tiss</h3>
+        <div class="value" id="baby-summary-tiss">0</div>
+      </div>
+      <div class="summary-box">
+        <h3>Med bæsj</h3>
+        <div class="value" id="baby-summary-bæsj">0</div>
+      </div>
+    </div>
+    <div class="section">
+      <h2>Kalender – baby</h2>
+      <div class="calendar-nav">
+        <button type="button" id="baby-cal-prev" aria-label="Forrige måned">←</button>
+        <h2 id="baby-cal-month-label" style="margin:0;font-size:1.1rem;min-width:140px;text-align:center;"></h2>
+        <button type="button" id="baby-cal-next" aria-label="Neste måned">→</button>
+      </div>
+      <div class="calendar-weekdays">
+        <span>Man</span><span>Tir</span><span>Ons</span><span>Tor</span><span>Fre</span><span>Lør</span><span>Søn</span>
+      </div>
+      <div class="calendar-grid" id="baby-cal-grid"></div>
+      <div class="calendar-summary" id="baby-cal-summary">
+        <p class="calendar-summary-empty">Klikk på en dag for å se oppsummering.</p>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'mat-drikke-logg';
+
+      // --- Sky-synk (Supabase) – fyll inn for at flere enheter skal dele data ---
+      var SUPABASE_URL = 'https://youyrsveqfcybhqyaeiu.supabase.co';
+      var SUPABASE_ANON_KEY = 'sb_publishable_oOSSX9G1NRiRf45m6mpgDA_fHwJyIQF';
+      var _cache = {};
+      var SYNC_KEYS = [STORAGE_KEY, 'baby-bleie-logg', 'baby-activated'];
+
+      function getItem(key) {
+        if (_cache.hasOwnProperty(key)) return _cache[key];
+        try {
+          var raw = localStorage.getItem(key);
+          _cache[key] = raw === null ? undefined : (key === 'baby-activated' ? raw : JSON.parse(raw));
+        } catch (e) { _cache[key] = undefined; }
+        return _cache[key];
+      }
+
+      function setItem(key, value) {
+        var str = (key === 'baby-activated' ? value : JSON.stringify(value));
+        _cache[key] = (key === 'baby-activated' ? value : JSON.parse(str));
+        try { localStorage.setItem(key, str); } catch (e) {}
+        if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+          fetch(SUPABASE_URL + '/rest/v1/app_data', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Prefer': 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify({ key: key, value: (key === 'baby-activated' ? value : JSON.parse(str)) })
+          }).catch(function () {});
+        }
+      }
+
+      function removeItem(key) {
+        delete _cache[key];
+        try { localStorage.removeItem(key); } catch (e) {}
+        if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+          fetch(SUPABASE_URL + '/rest/v1/app_data?key=eq.' + encodeURIComponent(key), {
+            method: 'DELETE',
+            headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
+          }).catch(function () {});
+        }
+      }
+
+      function fetchFromSupabase(thenRefresh) {
+        if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+        fetch(SUPABASE_URL + '/rest/v1/app_data?select=key,value', {
+          headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
+        }).then(function (r) { return r.json(); }).then(function (rows) {
+          if (!Array.isArray(rows)) return;
+          rows.forEach(function (row) {
+            if (SYNC_KEYS.indexOf(row.key) === -1) return;
+            var v = row.value;
+            _cache[row.key] = (row.key === 'baby-activated' ? (v && String(v)) : v);
+            try {
+              localStorage.setItem(row.key, row.key === 'baby-activated' ? _cache[row.key] : JSON.stringify(v));
+            } catch (e) {}
+          });
+          if (thenRefresh && typeof refreshApp === 'function') refreshApp();
+        }).catch(function () {});
+      }
+
+      function today() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function load() {
+        var data = getItem(STORAGE_KEY);
+        return data != null && typeof data === 'object' ? data : {};
+      }
+
+      function save(data) {
+        setItem(STORAGE_KEY, data);
+      }
+
+      function getDay(data, date) {
+        if (!data[date]) data[date] = { foods: { frokost: [], snacks: [], lunsj: [], middag: [], kvelds: [] }, drinks: [] };
+        return data[date];
+      }
+
+      function estimateNutrition(text) {
+        var t = text.toLowerCase();
+        var protein = 0, fiber = 0;
+        var foods = [
+          { keys: ['egg', 'egg', 'ægg'], protein: 6, fiber: 0 },
+          { keys: ['kylling', 'chicken'], protein: 25, fiber: 0 },
+          { keys: ['fisk', 'laks', 'torsk', 'makrell', 'fish', 'salmon'], protein: 20, fiber: 0 },
+          { keys: ['kjøtt', 'biff', 'svin', 'svinnekotelett', 'meat', 'beef', 'pork'], protein: 22, fiber: 0 },
+          { keys: ['pølse', 'sausage', 'wiener'], protein: 8, fiber: 0 },
+          { keys: ['skinke', 'ham'], protein: 10, fiber: 0 },
+          { keys: ['ost', 'cheese'], protein: 7, fiber: 0 },
+          { keys: ['melk', 'milk', 'yoghurt', 'yogurt', 'rømme', 'kefir'], protein: 4, fiber: 0 },
+          { keys: ['havregryn', 'havre', 'oat', 'oatmeal', 'grøt'], protein: 4, fiber: 4 },
+          { keys: ['brød', 'bread', 'kneipp', 'grovbred', 'bagel'], protein: 3, fiber: 2 },
+          { keys: ['ris', 'rice'], protein: 2, fiber: 0.5 },
+          { keys: ['pasta', 'spaghetti', 'nudler'], protein: 4, fiber: 2 },
+          { keys: ['potet', 'potato', 'poteter'], protein: 2, fiber: 2 },
+          { keys: ['bønner', 'linser', 'ertes', 'kikerter', 'beans', 'lentils', 'chickpea', 'hummus'], protein: 8, fiber: 6 },
+          { keys: ['tofu', 'tempeh'], protein: 10, fiber: 2 },
+          { keys: ['nøtter', 'mandler', 'peanøtter', 'nuts', 'almond', 'peanut'], protein: 6, fiber: 3 },
+          { keys: ['avokado'], protein: 2, fiber: 7 },
+          { keys: ['brokkoli', 'grønnsaker', 'grønn', 'salat', 'spinat', 'broccoli', 'vegetables', 'lettuce', 'spinach'], protein: 2, fiber: 2 },
+          { keys: ['eple', 'banan', 'appelsin', 'druer', 'bær', 'frukt', 'apple', 'banana', 'orange', 'fruit', 'berries'], protein: 0.5, fiber: 2 },
+          { keys: ['smoothie', 'juice', 'saft'], protein: 1, fiber: 1 },
+          { keys: ['sjokolade', 'chocolate', 'godteri', 'søtsak', 'cookie', 'kake', 'cake', 'bolle', 'waffle', 'vafler'], protein: 1, fiber: 1 },
+          { keys: ['pizza'], protein: 12, fiber: 2 },
+          { keys: ['burger', 'hamburger'], protein: 15, fiber: 1 },
+          { keys: ['taco'], protein: 12, fiber: 3 },
+          { keys: ['suppe', 'soup'], protein: 5, fiber: 2 },
+          { keys: ['salat'], protein: 2, fiber: 2 },
+          { keys: ['müsli', 'muesli', 'granola'], protein: 4, fiber: 5 },
+          { keys: ['smør', 'margarin', 'butter'], protein: 0, fiber: 0 },
+          { keys: ['peanøttsmør', 'peanut butter'], protein: 4, fiber: 2 }
+        ];
+        for (var i = 0; i < foods.length; i++) {
+          var f = foods[i];
+          for (var k = 0; k < f.keys.length; k++) {
+            if (t.indexOf(f.keys[k]) !== -1) {
+              protein += f.protein;
+              fiber += f.fiber;
+              break;
+            }
+          }
+        }
+        if (protein === 0 && fiber === 0 && t.length > 2) {
+          protein = 3;
+          fiber = 1;
+        }
+        return { protein: Math.round(protein * 10) / 10, fiber: Math.round(fiber * 10) / 10 };
+      }
+
+      // Navigation
+      document.querySelectorAll('nav button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = 'panel-' + btn.getAttribute('data-panel');
+          document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+          document.querySelectorAll('nav button').forEach(function (b) { b.classList.remove('active'); });
+          document.getElementById(id).classList.add('active');
+          btn.classList.add('active');
+          if (id === 'panel-oppsummering') renderSummary();
+          if (id === 'panel-kalender') { calMonth = new Date().getMonth(); calYear = new Date().getFullYear(); renderCalendar(); }
+        });
+      });
+      document.querySelector('nav button[data-panel="mat"]').classList.add('active');
+
+      // App tabs (Sofie / Baby)
+      document.querySelectorAll('.app-tabs button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var app = btn.getAttribute('data-app');
+          document.querySelectorAll('.app-section').forEach(function (s) { s.classList.remove('active'); });
+          document.querySelectorAll('.app-tabs button').forEach(function (b) { b.classList.remove('active'); });
+          document.getElementById('app-' + app).classList.add('active');
+          btn.classList.add('active');
+          if (app === 'baby') { showBabyView(); }
+        });
+      });
+
+      var calMonth = new Date().getMonth();
+      var calYear = new Date().getFullYear();
+      var selectedCalDate = null;
+      var monthNames = ['Januar', 'Februar', 'Mars', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Desember'];
+
+      function dateStr(year, month, day) {
+        return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      }
+
+      function getDatesWithLog(data) {
+        return Object.keys(data).filter(function (k) {
+          var d = data[k];
+          return d && ((d.foods && (d.foods.frokost.length + d.foods.snacks.length + d.foods.lunsj.length + d.foods.middag.length + d.foods.kvelds.length) > 0) || (d.drinks && d.drinks.length > 0));
+        });
+      }
+
+      document.getElementById('cal-prev').addEventListener('click', function () {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', function () {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      });
+
+      function renderCalendar() {
+        document.getElementById('cal-month-label').textContent = monthNames[calMonth] + ' ' + calYear;
+        var data = load();
+        var loggedDates = getDatesWithLog(data);
+        var first = new Date(calYear, calMonth, 1);
+        var last = new Date(calYear, calMonth + 1, 0);
+        var startWeekday = (first.getDay() + 6) % 7;
+        var daysInMonth = last.getDate();
+        var grid = document.getElementById('cal-grid');
+        grid.innerHTML = '';
+        for (var i = 0; i < startWeekday; i++) {
+          var empty = document.createElement('div');
+          empty.className = 'calendar-day empty';
+          grid.appendChild(empty);
+        }
+        for (var d = 1; d <= daysInMonth; d++) {
+          var cell = document.createElement('div');
+          cell.className = 'calendar-day';
+          cell.textContent = d;
+          var yyyymmdd = dateStr(calYear, calMonth, d);
+          if (loggedDates.indexOf(yyyymmdd) !== -1) cell.classList.add('has-log');
+          if (yyyymmdd === today()) cell.classList.add('today');
+          if (selectedCalDate === yyyymmdd) cell.classList.add('selected');
+          cell.addEventListener('click', function (ev) {
+            var dayNum = parseInt(ev.target.textContent, 10);
+            selectedCalDate = dateStr(calYear, calMonth, dayNum);
+            renderCalendar();
+            renderCalSummary(selectedCalDate);
+          });
+          grid.appendChild(cell);
+        }
+        if (selectedCalDate) renderCalSummary(selectedCalDate);
+      }
+
+      function renderCalSummary(date) {
+        var data = load();
+        var day = getDay(data, date);
+        var totalLiters = day.drinks.reduce(function (a, b) { return a + b; }, 0);
+        var totalProtein = 0, totalFiber = 0;
+        ['frokost', 'snacks', 'lunsj', 'middag', 'kvelds'].forEach(function (meal) {
+          (day.foods[meal] || []).forEach(function (e) {
+            var est = e.protein != null && e.fiber != null ? e : estimateNutrition(e.text || '');
+            totalProtein += e.protein != null ? e.protein : est.protein;
+            totalFiber += e.fiber != null ? e.fiber : est.fiber;
+          });
+        });
+        var names = { frokost: 'Frokost', snacks: 'Snacks', lunsj: 'Lunsj', middag: 'Middag', kvelds: 'Kvelds' };
+        var foodHtml = '';
+        ['frokost', 'snacks', 'lunsj', 'middag', 'kvelds'].forEach(function (meal) {
+          var list = day.foods[meal] || [];
+          if (list.length === 0) return;
+          foodHtml += '<div class="meal-group"><h4>' + escapeHtml(names[meal]) + '</h4><ul>';
+          list.forEach(function (e) {
+            foodHtml += '<li>' + escapeHtml(e.text) + '</li>';
+          });
+          foodHtml += '</ul></div>';
+        });
+        var drinkLabels = { '0.2': '2 dl', '0.33': '3,3 dl', '0.5': '5 dl', '0.75': '7,5 dl', '1': '1 liter' };
+        var drinkList = day.drinks.map(function (l) { return drinkLabels[String(l)] || (l + ' l'); }).join(', ');
+        document.getElementById('cal-summary').innerHTML =
+          '<div class="summary-date">' + escapeHtml(date) + '</div>' +
+          '<div class="summary-box"><h3>Total drikke</h3><div class="value">' + (Math.round(totalLiters * 100) / 100) + ' liter</div></div>' +
+          '<div class="summary-box"><h3>Ca. protein</h3><div class="value">' + (Math.round(totalProtein * 10) / 10) + ' g</div></div>' +
+          '<div class="summary-box"><h3>Ca. fiber</h3><div class="value">' + (Math.round(totalFiber * 10) / 10) + ' g</div></div>' +
+          (day.drinks.length ? '<p class="entry-meta">Drikke: ' + escapeHtml(drinkList) + '</p>' : '') +
+          '<div class="summary-foods">' + (foodHtml || '<p class="calendar-summary-empty">Ingen mat logget denne dagen.</p>') + '</div>';
+      }
+
+      // Add food
+      document.querySelectorAll('#panel-mat [data-add]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var section = btn.closest('.section');
+          var meal = section.getAttribute('data-meal');
+          var textIn = section.querySelector('input[data-input="text"]');
+          var text = (textIn && textIn.value || '').trim();
+          if (!text) return;
+          var est = estimateNutrition(text);
+          var data = load();
+          var day = getDay(data, today());
+          day.foods[meal].push({ text: text, protein: est.protein, fiber: est.fiber });
+          save(data);
+          textIn.value = '';
+          renderMeal(section, day.foods[meal]);
+        });
+      });
+
+      function renderMeal(section, entries) {
+        var ul = section.querySelector('[data-entries]');
+        ul.innerHTML = '';
+        entries.forEach(function (entry, i) {
+          var li = document.createElement('li');
+          var p = entry.protein != null ? entry.protein : (entry.text ? estimateNutrition(entry.text).protein : 0);
+          var f = entry.fiber != null ? entry.fiber : (entry.text ? estimateNutrition(entry.text).fiber : 0);
+          var meta = [];
+          if (p > 0) meta.push('ca. ' + p + ' g protein');
+          if (f > 0) meta.push('ca. ' + f + ' g fiber');
+          li.innerHTML = '<span class="entry-text">' + escapeHtml(entry.text) + '</span>' +
+            (meta.length ? '<span class="entry-meta">' + escapeHtml(meta.join(', ')) + '</span>' : '') +
+            '<button type="button" class="btn-remove" data-remove data-meal="' + section.getAttribute('data-meal') + '" data-i="' + i + '">×</button>';
+          ul.appendChild(li);
+        });
+        ul.querySelectorAll('[data-remove]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var data = load();
+            var day = getDay(data, today());
+            var meal = b.getAttribute('data-meal');
+            var i = parseInt(b.getAttribute('data-i'), 10);
+            day.foods[meal].splice(i, 1);
+            save(data);
+            renderMeal(section, day.foods[meal]);
+          });
+        });
+      }
+
+      function escapeHtml(s) {
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+      }
+
+      // Drinks
+      var drinkLabels = { '0.2': '2 dl', '0.33': '3,3 dl', '0.5': '5 dl', '0.75': '7,5 dl', '1': '1 liter' };
+      document.querySelectorAll('[data-drink]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var liters = parseFloat(btn.getAttribute('data-drink'));
+          var data = load();
+          var day = getDay(data, today());
+          day.drinks.push(liters);
+          save(data);
+          renderDrinks();
+        });
+      });
+
+      function renderDrinks() {
+        var data = load();
+        var day = getDay(data, today());
+        var ul = document.getElementById('drink-entries');
+        ul.innerHTML = '';
+        day.drinks.forEach(function (liters, i) {
+          var label = drinkLabels[String(liters)] || (liters + ' l');
+          var li = document.createElement('li');
+          li.innerHTML = '<span class="entry-text">' + escapeHtml(label) + '</span>' +
+            '<button type="button" class="btn-remove" data-remove-drink data-i="' + i + '">×</button>';
+          ul.appendChild(li);
+        });
+        ul.querySelectorAll('[data-remove-drink]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var data = load();
+            var day = getDay(data, today());
+            var i = parseInt(b.getAttribute('data-i'), 10);
+            day.drinks.splice(i, 1);
+            save(data);
+            renderDrinks();
+          });
+        });
+      }
+
+      function renderSummary() {
+        var data = load();
+        var day = getDay(data, today());
+        document.getElementById('summary-date').textContent = 'Dato: ' + today();
+        var totalLiters = day.drinks.reduce(function (a, b) { return a + b; }, 0);
+        document.getElementById('summary-drink').textContent = (Math.round(totalLiters * 100) / 100) + ' liter';
+        var totalProtein = 0, totalFiber = 0;
+        ['frokost', 'snacks', 'lunsj', 'middag', 'kvelds'].forEach(function (meal) {
+          (day.foods[meal] || []).forEach(function (e) {
+            var est = e.protein != null && e.fiber != null ? e : estimateNutrition(e.text || '');
+            totalProtein += e.protein != null ? e.protein : est.protein;
+            totalFiber += e.fiber != null ? e.fiber : est.fiber;
+          });
+        });
+        document.getElementById('summary-protein').textContent = (Math.round(totalProtein * 10) / 10) + ' g';
+        document.getElementById('summary-fiber').textContent = (Math.round(totalFiber * 10) / 10) + ' g';
+        var names = { frokost: 'Frokost', snacks: 'Snacks', lunsj: 'Lunsj', middag: 'Middag', kvelds: 'Kvelds' };
+        var html = '';
+        ['frokost', 'snacks', 'lunsj', 'middag', 'kvelds'].forEach(function (meal) {
+          var list = day.foods[meal] || [];
+          if (list.length === 0) return;
+          html += '<div class="meal-group"><h4>' + escapeHtml(names[meal]) + '</h4><ul>';
+          list.forEach(function (e) {
+            var p = e.protein != null ? e.protein : estimateNutrition(e.text || '').protein;
+            var f = e.fiber != null ? e.fiber : estimateNutrition(e.text || '').fiber;
+            html += '<li>' + escapeHtml(e.text);
+            if (p > 0 || f > 0) {
+              var m = [];
+              if (p > 0) m.push('ca. ' + p + ' g protein');
+              if (f > 0) m.push('ca. ' + f + ' g fiber');
+              html += ' <span class="entry-meta">(' + escapeHtml(m.join(', ')) + ')</span>';
+            }
+            html += '</li>';
+          });
+          html += '</ul></div>';
+        });
+        document.getElementById('summary-foods').innerHTML = html || '<p style="color: var(--muted);">Ingen mat logget i dag.</p>';
+      }
+
+      // --- Baby (bleieskift + aktivering) ---
+      var BABY_STORAGE_KEY = 'baby-bleie-logg';
+      var BABY_ACTIVATED_KEY = 'baby-activated';
+
+      function isBabyActivated() {
+        return getItem(BABY_ACTIVATED_KEY) === 'true';
+      }
+
+      function setBabyActivated() {
+        setItem(BABY_ACTIVATED_KEY, 'true');
+      }
+
+      function showBabyView() {
+        var welcome = document.getElementById('baby-welcome');
+        var main = document.getElementById('baby-main');
+        if (!welcome || !main) return;
+        if (isBabyActivated()) {
+          welcome.classList.remove('active');
+          main.classList.add('active');
+          renderBleieEntries();
+          renderBabySummary();
+          renderAmmingEntries();
+          renderBabyCalendar();
+          checkAmmingReminder();
+        } else {
+          welcome.classList.add('active');
+          main.classList.remove('active');
+        }
+      }
+
+      document.getElementById('baby-activate-btn').addEventListener('click', function () {
+        setBabyActivated();
+        document.getElementById('baby-welcome').classList.remove('active');
+        document.getElementById('baby-main').classList.add('active');
+        renderBleieEntries();
+        renderBabySummary();
+        renderAmmingEntries();
+        renderBabyCalendar();
+        checkAmmingReminder();
+      });
+
+      document.getElementById('baby-deactivate-btn').addEventListener('click', function () {
+        setItem(BABY_ACTIVATED_KEY, 'false');
+        document.getElementById('baby-main').classList.remove('active');
+        document.getElementById('baby-welcome').classList.add('active');
+      });
+
+      var babyCalMonth = new Date().getMonth();
+      var babyCalYear = new Date().getFullYear();
+      var selectedBabyCalDate = null;
+
+      function getDatesWithBabyLog(data) {
+        return Object.keys(data).filter(function (date) {
+          var day = data[date];
+          if (!day) return false;
+          var hasBleie = day.changes && day.changes.length > 0;
+          var hasAmming = day.amming && day.amming.length > 0;
+          return hasBleie || hasAmming;
+        });
+      }
+
+      document.getElementById('baby-cal-prev').addEventListener('click', function () {
+        babyCalMonth--;
+        if (babyCalMonth < 0) { babyCalMonth = 11; babyCalYear--; }
+        renderBabyCalendar();
+      });
+      document.getElementById('baby-cal-next').addEventListener('click', function () {
+        babyCalMonth++;
+        if (babyCalMonth > 11) { babyCalMonth = 0; babyCalYear++; }
+        renderBabyCalendar();
+      });
+
+      function renderBabyCalendar() {
+        var label = document.getElementById('baby-cal-month-label');
+        var grid = document.getElementById('baby-cal-grid');
+        if (!label || !grid) return;
+        label.textContent = monthNames[babyCalMonth] + ' ' + babyCalYear;
+        var data = loadBaby();
+        var loggedDates = getDatesWithBabyLog(data);
+        var first = new Date(babyCalYear, babyCalMonth, 1);
+        var last = new Date(babyCalYear, babyCalMonth + 1, 0);
+        var startWeekday = (first.getDay() + 6) % 7;
+        var daysInMonth = last.getDate();
+        grid.innerHTML = '';
+        for (var i = 0; i < startWeekday; i++) {
+          var empty = document.createElement('div');
+          empty.className = 'calendar-day empty';
+          grid.appendChild(empty);
+        }
+        for (var d = 1; d <= daysInMonth; d++) {
+          var cell = document.createElement('div');
+          cell.className = 'calendar-day';
+          cell.textContent = d;
+          var yyyymmdd = dateStr(babyCalYear, babyCalMonth, d);
+          if (loggedDates.indexOf(yyyymmdd) !== -1) cell.classList.add('has-log');
+          if (yyyymmdd === today()) cell.classList.add('today');
+          if (selectedBabyCalDate === yyyymmdd) cell.classList.add('selected');
+          cell.addEventListener('click', function (ev) {
+            var dayNum = parseInt(ev.target.textContent, 10);
+            selectedBabyCalDate = dateStr(babyCalYear, babyCalMonth, dayNum);
+            renderBabyCalendar();
+            renderBabyCalSummary(selectedBabyCalDate);
+          });
+          grid.appendChild(cell);
+        }
+        if (selectedBabyCalDate) renderBabyCalSummary(selectedBabyCalDate);
+      }
+
+      function renderBabyCalSummary(date) {
+        var data = loadBaby();
+        var day = getBabyDay(data, date);
+        var total = (day.changes || []).length;
+        var tiss = (day.changes || []).filter(function (c) { return c.tiss; }).length;
+        var bæsj = (day.changes || []).filter(function (c) { return c.bæsj; }).length;
+        var ammingList = (day.amming || []).map(function (iso) { return 'kl. ' + formatTime(iso); }).join(', ');
+        var html = '<div class="summary-date">' + escapeHtml(date) + '</div>' +
+          '<div class="summary-box"><h3>Bleieskift</h3><div class="value">' + total + '</div></div>' +
+          '<div class="summary-box"><h3>Med tiss</h3><div class="value">' + tiss + '</div></div>' +
+          '<div class="summary-box"><h3>Med bæsj</h3><div class="value">' + bæsj + '</div></div>';
+        if (day.amming && day.amming.length) {
+          html += '<div class="summary-box"><h3>Amming</h3><p class="entry-meta">' + escapeHtml(ammingList) + '</p></div>';
+        }
+        if (total === 0 && (!day.amming || day.amming.length === 0)) {
+          html += '<p class="calendar-summary-empty">Ingen data logget denne dagen.</p>';
+        }
+        var el = document.getElementById('baby-cal-summary');
+        if (el) el.innerHTML = html;
+      }
+
+      function loadBaby() {
+        var data = getItem(BABY_STORAGE_KEY);
+        return data != null && typeof data === 'object' ? data : {};
+      }
+
+      function saveBaby(data) {
+        setItem(BABY_STORAGE_KEY, data);
+      }
+
+      function getBabyDay(data, date) {
+        if (!data[date]) data[date] = { changes: [], amming: [] };
+        if (!data[date].amming) data[date].amming = [];
+        return data[date];
+      }
+
+      function getLastAmmingTime(data) {
+        var last = null;
+        Object.keys(data).forEach(function (date) {
+          var day = data[date];
+          if (day && day.amming && day.amming.length) {
+            day.amming.forEach(function (iso) {
+              var t = new Date(iso).getTime();
+              if (!last || t > last) last = t;
+            });
+          }
+        });
+        return last;
+      }
+
+      function formatTime(iso) {
+        var d = new Date(iso);
+        return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      }
+
+      function hoursSinceLastAmming() {
+        var data = loadBaby();
+        var last = getLastAmmingTime(data);
+        if (!last) return null;
+        return (Date.now() - last) / (1000 * 60 * 60);
+      }
+
+      function checkAmmingReminder() {
+        if (!isBabyActivated()) return;
+        var hours = hoursSinceLastAmming();
+        var box = document.getElementById('amming-alert-box');
+        if (!box) return;
+        if (hours === null) {
+          box.textContent = 'Ingen amming registrert ennå. Husk å gi pupp minst hver 3. time.';
+          box.classList.remove('hidden');
+          box.querySelector('.alert-ok') && box.querySelector('.alert-ok').remove();
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            window.ammingNotificationLastSent = window.ammingNotificationLastSent || 0;
+            if (Date.now() - window.ammingNotificationLastSent > 20 * 60 * 1000) {
+              try {
+                new Notification('Pupp-tid?', { body: 'Husk å registrere amming – babyen bør ammes minst hver 3. time.' });
+                window.ammingNotificationLastSent = Date.now();
+              } catch (e) {}
+            }
+          }
+          return;
+        }
+        if (hours >= 3) {
+          var h = Math.floor(hours);
+          var m = Math.round((hours - h) * 60);
+          var tid = m > 0 ? h + ' t og ' + m + ' min' : h + ' timer';
+          box.innerHTML = 'Det har gått ' + tid + ' siden sist amming.<span class="alert-ok">Anbefaling: am minst hver 3. time.</span>';
+          box.classList.remove('hidden');
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            window.ammingNotificationLastSent = window.ammingNotificationLastSent || 0;
+            if (Date.now() - window.ammingNotificationLastSent > 20 * 60 * 1000) {
+              try {
+                new Notification('Pupp-tid?', { body: 'Det har gått over 3 timer siden sist amming.' });
+                window.ammingNotificationLastSent = Date.now();
+              } catch (e) {}
+            }
+          }
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('amming-add-btn').addEventListener('click', function () {
+        var data = loadBaby();
+        var day = getBabyDay(data, today());
+        day.amming.push(new Date().toISOString());
+        saveBaby(data);
+        window.ammingNotificationLastSent = 0;
+        renderAmmingEntries();
+        renderBabyCalendar();
+        checkAmmingReminder();
+      });
+
+      function renderAmmingEntries() {
+        var data = loadBaby();
+        var day = getBabyDay(data, today());
+        var ul = document.getElementById('amming-entries');
+        ul.innerHTML = '';
+        day.amming.forEach(function (iso, i) {
+          var li = document.createElement('li');
+          li.innerHTML = '<span class="entry-text">kl. ' + escapeHtml(formatTime(iso)) + '</span>' +
+            '<button type="button" class="btn-remove" data-remove-amming data-i="' + i + '">×</button>';
+          ul.appendChild(li);
+        });
+        ul.querySelectorAll('[data-remove-amming]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var data = loadBaby();
+            var day = getBabyDay(data, today());
+            var i = parseInt(b.getAttribute('data-i'), 10);
+            day.amming.splice(i, 1);
+            saveBaby(data);
+            renderAmmingEntries();
+            renderBabyCalendar();
+            checkAmmingReminder();
+          });
+        });
+      }
+
+      document.getElementById('amming-notify-btn').addEventListener('click', function () {
+        if (typeof Notification === 'undefined') return;
+        Notification.requestPermission().then(function (p) {
+          if (p === 'granted') {
+            document.getElementById('amming-notify-btn').textContent = 'Varsler er på';
+          }
+        });
+      });
+
+      setInterval(function () {
+        if (document.getElementById('app-baby') && document.getElementById('app-baby').classList.contains('active') && isBabyActivated()) {
+          checkAmmingReminder();
+        }
+      }, 60000);
+
+      document.getElementById('bleie-add-btn').addEventListener('click', function () {
+        var tiss = document.getElementById('bleie-tiss').checked;
+        var bæsj = document.getElementById('bleie-bæsj').checked;
+        if (!tiss && !bæsj) return;
+        var data = loadBaby();
+        var day = getBabyDay(data, today());
+        day.changes.push({ tiss: tiss, bæsj: bæsj });
+        saveBaby(data);
+        document.getElementById('bleie-tiss').checked = false;
+        document.getElementById('bleie-bæsj').checked = false;
+        renderBleieEntries();
+        renderBabySummary();
+        renderBabyCalendar();
+      });
+
+      function renderBleieEntries() {
+        var data = loadBaby();
+        var day = getBabyDay(data, today());
+        var ul = document.getElementById('bleie-entries');
+        ul.innerHTML = '';
+        day.changes.forEach(function (c, i) {
+          var li = document.createElement('li');
+          var labels = [];
+          if (c.tiss) labels.push('<span class="bleie-badge tiss">Tiss</span>');
+          if (c.bæsj) labels.push('<span class="bleie-badge bæsj">Bæsj</span>');
+          li.innerHTML = '<span class="entry-text">' + (labels.length ? labels.join(' ') : '') + '</span>' +
+            '<button type="button" class="btn-remove" data-remove-bleie data-i="' + i + '">×</button>';
+          ul.appendChild(li);
+        });
+        ul.querySelectorAll('[data-remove-bleie]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var data = loadBaby();
+            var day = getBabyDay(data, today());
+            var i = parseInt(b.getAttribute('data-i'), 10);
+            day.changes.splice(i, 1);
+            saveBaby(data);
+            renderBleieEntries();
+            renderBabySummary();
+            renderBabyCalendar();
+          });
+        });
+      }
+
+      function renderBabySummary() {
+        var data = loadBaby();
+        var day = getBabyDay(data, today());
+        document.getElementById('baby-summary-date').textContent = 'Dato: ' + today();
+        var total = day.changes.length;
+        var tiss = day.changes.filter(function (c) { return c.tiss; }).length;
+        var bæsj = day.changes.filter(function (c) { return c.bæsj; }).length;
+        document.getElementById('baby-summary-total').textContent = total;
+        document.getElementById('baby-summary-tiss').textContent = tiss;
+        document.getElementById('baby-summary-bæsj').textContent = bæsj;
+      }
+
+      function refreshApp() {
+        if (document.getElementById('app-sofie') && document.getElementById('app-sofie').classList.contains('active')) {
+          document.querySelectorAll('#panel-mat .section').forEach(function (section) {
+            var meal = section.getAttribute('data-meal');
+            var data = load();
+            var day = getDay(data, today());
+            renderMeal(section, day.foods[meal]);
+          });
+          renderDrinks();
+          if (document.getElementById('panel-oppsummering').classList.contains('active')) renderSummary();
+          if (document.getElementById('panel-kalender').classList.contains('active')) renderCalendar();
+        }
+        if (document.getElementById('app-baby') && document.getElementById('app-baby').classList.contains('active') && isBabyActivated()) {
+          renderBleieEntries();
+          renderBabySummary();
+          renderAmmingEntries();
+          renderBabyCalendar();
+          checkAmmingReminder();
+        }
+      }
+
+      // Initial render
+      document.querySelectorAll('#panel-mat .section').forEach(function (section) {
+        var meal = section.getAttribute('data-meal');
+        var data = load();
+        var day = getDay(data, today());
+        renderMeal(section, day.foods[meal]);
+      });
+      renderDrinks();
+
+      fetchFromSupabase(true);
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+        setInterval(function () { fetchFromSupabase(true); }, 30000);
+      }
+    })();
+  </script>
+</body>
+</html>
